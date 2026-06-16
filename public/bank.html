@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bank Payment Terminal — Demo Secondary School</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    * { font-family:'Inter',sans-serif; }
+    .mono { font-family:'JetBrains Mono',monospace; }
+    .fade-in { animation:fadeIn .35s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .dash { border-top:1px dashed #e5e7eb; }
+    .spin { animation:spin .8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .pulse { animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+  <!-- ── Professional Header ── -->
+  <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+      <!-- Top strip -->
+      <div class="flex items-center justify-between h-14 border-b border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-sm shadow-orange-200">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 14c0 6.075-4.925 11-11 11S-1 20.075-1 14c0-2.14.6-4.14 1.64-5.842L12 14z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="font-bold text-gray-900 text-sm">Demo Secondary School</p>
+            <p class="text-xs text-orange-500 font-medium">Finance &amp; Administration System</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-4">
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-green-500 pulse"></span>
+            <span class="text-xs text-gray-500 font-medium">AT Sandbox Online</span>
+          </div>
+          <a href="/" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100">Home</a>
+          <a href="/admin.html" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100 hidden sm:inline">Admin</a>
+          <a href="/school.html" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100 hidden sm:inline">Bursar</a>
+        </div>
+      </div>
+
+      <!-- Page title bar -->
+      <div class="flex items-center gap-3 h-10">
+        <div class="w-1 h-5 rounded-full bg-orange-500"></div>
+        <nav class="flex items-center gap-1.5 text-xs text-gray-400">
+          <a href="/" class="hover:text-orange-600 transition">Home</a>
+          <span>/</span>
+          <span class="text-gray-700 font-semibold">Bank Payment Terminal</span>
+        </nav>
+        <span class="ml-auto text-xs px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 font-semibold border border-orange-200">Bank Teller</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sandbox warning -->
+  <div class="bg-orange-600 text-white text-center py-1.5 text-xs font-semibold tracking-widest uppercase">
+    Simulated Terminal — Sandbox Mode — No Real Transactions
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- Form -->
+      <div class="lg:col-span-3 space-y-5">
+        <div class="bg-gradient-to-r from-orange-600 to-orange-500 rounded-2xl px-6 py-5 text-white shadow-lg shadow-orange-200">
+          <p class="text-orange-200 text-xs font-semibold uppercase tracking-widest mb-1">Fee Deposit Counter</p>
+          <p class="text-xl font-bold">School Fees Payment</p>
+          <p class="text-orange-200 text-sm mt-0.5">Complete all fields to process a payment</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+          <div class="px-6 py-4 border-b border-gray-50 bg-orange-50/40 flex items-center gap-2">
+            <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <h2 class="font-semibold text-gray-900 text-sm">Payment Details</h2>
+          </div>
+
+          <form id="pay-form" class="px-6 py-5 space-y-4" onsubmit="processPayment(event)">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Admission Number *</label>
+                <input type="text" id="adm-no" required placeholder="e.g. ADM-001"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition mono"
+                  style="text-transform:uppercase"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Student Name *</label>
+                <input type="text" id="student-name" required placeholder="Full name"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"/>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Parent / Guardian Name</label>
+                <input type="text" id="parent-name" placeholder="e.g. Jane Wambui"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Parent Phone *</label>
+                <input type="tel" id="parent-phone" required value="+254792397476"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition mono"/>
+                <p class="text-xs text-gray-400 mt-1">SMS receipt with balance sent here</p>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Amount Depositing (KES) *</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">KES</span>
+                <input type="number" id="amount" required min="1" placeholder="0.00"
+                  class="w-full pl-12 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition mono"/>
+              </div>
+            </div>
+
+            <button type="submit" id="pay-btn"
+              class="w-full py-3.5 bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-200 transition-all">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              PROCESS PAYMENT &amp; SEND SMS
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right: Receipt + Recent -->
+      <div class="lg:col-span-2 space-y-5">
+        <div id="toast-area" class="space-y-2"></div>
+
+        <div id="receipt-placeholder" class="bg-white rounded-2xl border border-dashed border-orange-200 p-10 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-7 h-7 text-orange-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <p class="text-sm font-medium text-gray-400">Receipt appears here</p>
+          <p class="text-xs text-gray-300 mt-1">Process a payment to generate a receipt</p>
+        </div>
+
+        <div id="receipt-panel" class="hidden bg-white rounded-2xl border-2 border-orange-300 shadow-md overflow-hidden fade-in">
+          <div class="bg-gradient-to-r from-orange-600 to-orange-500 px-5 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="text-white font-bold text-sm tracking-wide">PAYMENT CONFIRMED</span>
+            </div>
+            <button onclick="closeReceipt()" class="text-orange-200 hover:text-white text-sm transition">✕</button>
+          </div>
+          <div id="receipt-body" class="px-5 py-4 mono text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-50 flex justify-between items-center">
+            <h3 class="font-semibold text-gray-900 text-sm">Recent Deposits</h3>
+            <button onclick="loadRecent()" class="text-xs text-orange-600 hover:text-orange-800 font-medium transition">Refresh</button>
+          </div>
+          <div id="recent-list">
+            <div class="px-5 py-8 text-center text-xs text-gray-400">No deposits yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  async function processPayment(e) {
+    e.preventDefault();
+    const admNo       = document.getElementById('adm-no').value.trim().toUpperCase();
+    const studentName = document.getElementById('student-name').value.trim();
+    const parentName  = document.getElementById('parent-name').value.trim();
+    const parentPhone = document.getElementById('parent-phone').value.trim();
+    const amount      = parseFloat(document.getElementById('amount').value);
+    if (!amount||amount<=0) { toast('Enter a valid amount.','error'); return; }
+    setBtn(true);
+    try {
+      const res  = await fetch('/api/bank/payment',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({admissionNo:admNo,studentName,parentName,parentPhone,amountPaid:amount}) });
+      const data = await res.json();
+      if (data.success) {
+        showReceipt(data.receipt);
+        toast('Payment processed. SMS with balance sent to parent.','success');
+        document.getElementById('pay-form').reset();
+        document.getElementById('parent-phone').value='+254792397476';
+        loadRecent();
+      } else { toast(data.error||'Payment failed.','error'); }
+    } catch { toast('Cannot reach server.','error'); }
+    setBtn(false);
+  }
+
+  function showReceipt(r) {
+    document.getElementById('receipt-placeholder').classList.add('hidden');
+    const p = document.getElementById('receipt-panel');
+    p.classList.remove('hidden');
+    const ok   = r.smsStatus==='Success'||r.smsStatus==='Sent';
+    const dated= new Date(r.timestamp).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
+    document.getElementById('receipt-body').innerHTML = `
+      <div class="text-center mb-3"><p class="text-xs text-gray-400 uppercase tracking-widest font-semibold">Bank Deposit Receipt</p><p class="text-xs text-gray-400">${esc(dated)}</p></div>
+      <div class="dash pt-2 space-y-1.5 pb-2">
+        <div class="flex justify-between text-xs"><span class="text-gray-500">Ref No.</span><span class="font-medium">${esc(r.id)}</span></div>
+        <div class="flex justify-between text-xs"><span class="text-gray-500">Adm. No.</span><span class="font-semibold">${esc(r.admissionNo)}</span></div>
+        <div class="flex justify-between text-xs"><span class="text-gray-500">Student</span><span class="font-semibold">${esc(r.studentName)}</span></div>
+        ${r.parentName?`<div class="flex justify-between text-xs"><span class="text-gray-500">Parent</span><span>${esc(r.parentName)}</span></div>`:''}
+        <div class="flex justify-between text-xs"><span class="text-gray-500">Phone</span><span>${esc(r.parentPhone)}</span></div>
+      </div>
+      <div class="dash pt-2 pb-2"><div class="flex justify-between items-center"><span class="font-bold text-gray-800">Amount Deposited</span><span class="text-xl font-black text-orange-600">KES ${fmt(r.amountPaid)}</span></div></div>
+      <div class="dash pt-2">
+        <div class="flex justify-between text-xs"><span class="text-gray-500">SMS (Balance incl.)</span><span class="font-semibold ${ok?'text-green-700':'text-red-600'}">${ok?'✓ Delivered':'✗ '+esc(r.smsStatus)}</span></div>
+        ${r.smsCost?`<div class="flex justify-between text-xs mt-1"><span class="text-gray-500">SMS Cost</span><span>${esc(r.smsCost)}</span></div>`:''}
+      </div>
+      <p class="text-center text-xs text-gray-400 pt-2 border-t border-dashed border-gray-200 mt-2">Demo Secondary School — Finance Office</p>`;
+    p.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  function closeReceipt() {
+    document.getElementById('receipt-panel').classList.add('hidden');
+    document.getElementById('receipt-placeholder').classList.remove('hidden');
+  }
+
+  async function loadRecent() {
+    try {
+      const res = await fetch('/api/payments');
+      const data= await res.json();
+      const list= document.getElementById('recent-list');
+      if (!data.payments?.length) { list.innerHTML='<div class="px-5 py-8 text-center text-xs text-gray-400">No deposits yet</div>'; return; }
+      list.innerHTML = data.payments.slice(0,6).map(p=>{
+        const ok = p.sms_status==='Success'||p.sms_status==='Sent';
+        return `<div class="px-5 py-3 hover:bg-orange-50 transition fade-in flex items-center justify-between">
+          <div><p class="text-sm font-semibold text-gray-900">${esc(p.student_name)}</p><p class="text-xs text-gray-400 mono">${esc(p.admission_no)}</p></div>
+          <div class="text-right"><p class="text-sm font-bold text-orange-600 mono">KES ${fmt(p.amount_paid)}</p><p class="text-xs ${ok?'text-green-600':'text-red-500'}">${ok?'✓ SMS':'✗ SMS'}</p></div>
+        </div>`;
+      }).join('');
+    } catch {}
+  }
+
+  function toast(msg,type='success') {
+    const c={success:'bg-green-50 border-green-400 text-green-800',error:'bg-red-50 border-red-400 text-red-700'};
+    const t=document.createElement('div');
+    t.className=`fade-in px-4 py-3 rounded-xl border shadow-sm text-sm font-medium ${c[type]||c.success}`;
+    t.textContent=msg;
+    document.getElementById('toast-area').prepend(t);
+    setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400);},5000);
+  }
+
+  function setBtn(loading) {
+    const b=document.getElementById('pay-btn');
+    b.disabled=loading;
+    b.innerHTML=loading
+      ?`<svg class="w-4 h-4 spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg> Processing…`
+      :`<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> PROCESS PAYMENT & SEND SMS`;
+  }
+
+  const fmt=n=>Number(n).toLocaleString();
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  loadRecent();
+</script>
+</body>
+</html>

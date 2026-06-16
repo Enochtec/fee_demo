@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains API keys & DB credentials — never commit)
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Runtime
+pids/
+*.pid
+
+# Sensitive / local files
+apikey.md
+.claude/

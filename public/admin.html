@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>School Admin — Demo Secondary School</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    * { font-family:'Inter',sans-serif; }
+    .mono { font-family:'JetBrains Mono',monospace; }
+    .fade-in { animation:fadeIn .35s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .spin { animation:spin .8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .pulse { animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+    .tab-main { border-bottom:3px solid transparent; transition:all .15s; }
+    .tab-main.active { color:#ea580c; border-bottom-color:#ea580c; background:rgba(234,88,12,.06); }
+    .tab-main:not(.active):hover { background:rgba(234,88,12,.04); }
+    .subj-row:not(:last-child) { margin-bottom:.5rem; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+  <!-- ── Professional Header ── -->
+  <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-14 border-b border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-sm shadow-orange-200">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 14c0 6.075-4.925 11-11 11S-1 20.075-1 14c0-2.14.6-4.14 1.64-5.842L12 14z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="font-bold text-gray-900 text-sm">Demo Secondary School</p>
+            <p class="text-xs text-orange-500 font-medium">Finance &amp; Administration System</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-4">
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-green-500 pulse"></span>
+            <span class="text-xs text-gray-500 font-medium">Live Data</span>
+          </div>
+          <a href="/" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100">Home</a>
+          <a href="/bank.html" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100 hidden sm:inline">Bank</a>
+          <a href="/school.html" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100 hidden sm:inline">Bursar</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 h-10">
+        <div class="w-1 h-5 rounded-full bg-orange-500"></div>
+        <nav class="flex items-center gap-1.5 text-xs text-gray-400">
+          <a href="/" class="hover:text-orange-600 transition">Home</a><span>/</span>
+          <span class="text-gray-700 font-semibold">School Admin</span>
+        </nav>
+        <span class="ml-auto text-xs px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 font-semibold border border-orange-200">Admin</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Total Revenue</p>
+        <p id="s-revenue" class="text-2xl font-bold text-orange-600 mono">KES —</p>
+        <p id="s-pcount" class="text-xs text-gray-400 mt-0.5">— payments</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Collection Rate</p>
+        <p id="s-rate" class="text-2xl font-bold text-green-700 mono">—%</p>
+        <p id="s-students" class="text-xs text-gray-400 mt-0.5">— students</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Outstanding</p>
+        <p id="s-outstanding" class="text-2xl font-bold text-amber-600 mono">KES —</p>
+        <p class="text-xs text-gray-400 mt-0.5">Across all students</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Broadcasts Sent</p>
+        <p id="s-broadcasts" class="text-2xl font-bold text-orange-600 mono">—</p>
+        <p class="text-xs text-gray-400 mt-0.5">Total messages</p>
+      </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <div class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="flex border-b border-gray-100 overflow-x-auto">
+        <button class="tab-main active flex items-center gap-2 px-6 py-4 text-sm font-semibold whitespace-nowrap" onclick="switchMain('analytics')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Analytics &amp; Cash Flow
+        </button>
+        <button class="tab-main flex items-center gap-2 px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-500" onclick="switchMain('messaging')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          Messaging
+        </button>
+        <button class="tab-main flex items-center gap-2 px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-500" onclick="switchMain('results')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Student Results
+        </button>
+      </div>
+
+      <!-- ══════════ ANALYTICS ══════════ -->
+      <div id="tab-analytics" class="p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+          <!-- Bar chart -->
+          <div class="lg:col-span-3 bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-gray-900 text-sm">Fee Collections — Last 7 Days</h3>
+              <button onclick="loadAnalytics()" class="text-xs text-orange-600 hover:text-orange-800 font-medium flex items-center gap-1">
+                <svg id="chart-refresh" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Refresh
+              </button>
+            </div>
+            <div class="relative h-52">
+              <canvas id="collections-chart"></canvas>
+              <div id="chart-empty" class="absolute inset-0 flex items-center justify-center text-sm text-gray-400">No payment data yet</div>
+            </div>
+          </div>
+
+          <!-- Doughnut chart -->
+          <div class="lg:col-span-2 bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <h3 class="font-semibold text-gray-900 text-sm mb-4">Payment Sources</h3>
+            <div class="relative h-44 flex items-center justify-center">
+              <canvas id="source-chart"></canvas>
+              <div id="source-empty" class="absolute inset-0 flex items-center justify-center text-sm text-gray-400">No data yet</div>
+            </div>
+            <div id="source-legend" class="mt-3 space-y-1.5"></div>
+          </div>
+
+          <!-- Student progress -->
+          <div class="lg:col-span-5 bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <h3 class="font-semibold text-gray-900 text-sm mb-4">Student Fee Progress (Top 10)</h3>
+            <div id="student-progress" class="space-y-3">
+              <p class="text-sm text-gray-400 text-center py-4">No student data yet</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══════════ MESSAGING ══════════ -->
+      <div id="tab-messaging" class="hidden p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Compose -->
+          <div class="space-y-5">
+            <div class="bg-orange-50 border border-orange-100 rounded-2xl p-5">
+              <h3 class="font-semibold text-gray-900 text-sm mb-4 flex items-center gap-2">
+                <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                Compose Message
+              </h3>
+
+              <!-- Target selector -->
+              <div class="mb-4">
+                <label class="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">Send To</label>
+                <div class="flex gap-2">
+                  <button id="btn-all" onclick="setTarget('all')"
+                    class="flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 border-orange-500 bg-orange-500 text-white transition">
+                    All Parents
+                  </button>
+                  <button id="btn-single" onclick="setTarget('single')"
+                    class="flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 border-gray-200 text-gray-600 transition hover:border-orange-400">
+                    Specific Number
+                  </button>
+                </div>
+              </div>
+
+              <!-- Specific phone (hidden by default) -->
+              <div id="single-phone-wrap" class="hidden mb-4">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Phone Number</label>
+                <input type="tel" id="bc-phone" placeholder="+254..." value="+254792397476"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono"/>
+              </div>
+
+              <!-- Parent count -->
+              <div id="parents-count" class="hidden mb-4 flex items-center gap-2 text-xs text-orange-700 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span id="parents-count-text">Loading parent count…</span>
+              </div>
+
+              <!-- Message -->
+              <div class="mb-4">
+                <label class="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">Message</label>
+                <textarea id="bc-msg" rows="5" placeholder="Type your announcement or notification here…"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none resize-none bg-white"
+                  oninput="document.getElementById('bc-chars').textContent=this.value.length+' chars'"></textarea>
+                <p id="bc-chars" class="text-xs text-gray-400 text-right mt-0.5">0 chars</p>
+              </div>
+
+              <button onclick="sendBroadcast()" id="bc-btn"
+                class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-md shadow-orange-100 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                Send Broadcast
+              </button>
+            </div>
+
+            <div id="toast-area" class="space-y-2"></div>
+          </div>
+
+          <!-- Broadcast history -->
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h3 class="font-semibold text-gray-900 text-sm">Broadcast History</h3>
+              <button onclick="loadBroadcasts()" class="text-xs text-orange-600 hover:text-orange-800 font-medium">Refresh</button>
+            </div>
+            <div id="bc-history">
+              <div class="px-5 py-10 text-center text-sm text-gray-400">No broadcasts sent yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ RESULTS ══════════ -->
+      <div id="tab-results" class="hidden p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Results form -->
+          <div class="bg-orange-50 border border-orange-100 rounded-2xl p-5">
+            <h3 class="font-semibold text-gray-900 text-sm mb-4 flex items-center gap-2">
+              <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              Enter Student Results
+            </h3>
+
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Admission No. *</label>
+                  <input type="text" id="r-adm" required placeholder="ADM-001" style="text-transform:uppercase"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono bg-white uppercase"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Student Name *</label>
+                  <input type="text" id="r-student" required placeholder="Full name"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white"/>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Parent Name</label>
+                  <input type="text" id="r-parent" placeholder="e.g. Jane Wambui"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Parent Phone *</label>
+                  <input type="tel" id="r-phone" required value="+254792397476"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white mono"/>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Term</label>
+                  <select id="r-term" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                    <option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Year</label>
+                  <input type="number" id="r-year" value="2026" min="2020" max="2040"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white mono"/>
+                </div>
+              </div>
+
+              <!-- Subject rows -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Subjects &amp; Scores *</label>
+                  <button onclick="addSubject()" type="button" class="text-xs text-orange-600 hover:text-orange-800 font-medium flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Add Subject
+                  </button>
+                </div>
+                <div id="subjects-container" class="space-y-2">
+                  <!-- Subject rows added dynamically -->
+                </div>
+              </div>
+
+              <!-- SMS Preview -->
+              <div id="sms-preview-box" class="hidden bg-white border border-orange-200 rounded-xl p-3">
+                <p class="text-xs font-semibold text-orange-600 mb-1">SMS Preview</p>
+                <p id="sms-preview-text" class="text-xs text-gray-700 leading-relaxed"></p>
+                <p id="sms-preview-chars" class="text-xs text-gray-400 text-right mt-1"></p>
+              </div>
+
+              <div class="flex gap-2">
+                <button onclick="previewResults()" type="button"
+                  class="flex-1 py-2.5 border-2 border-orange-500 text-orange-600 hover:bg-orange-50 text-sm font-semibold rounded-xl transition">
+                  Preview SMS
+                </button>
+                <button onclick="sendResults()" id="r-btn"
+                  class="flex-1 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold rounded-xl transition shadow-md shadow-orange-100">
+                  Send to Parent
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results history -->
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h3 class="font-semibold text-gray-900 text-sm">Results Sent</h3>
+              <button onclick="loadResultsHistory()" class="text-xs text-orange-600 hover:text-orange-800 font-medium">Refresh</button>
+            </div>
+            <div id="results-history">
+              <div class="px-5 py-10 text-center text-sm text-gray-400">No results sent yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // ── Tabs ──────────────────────────────────────────────────────────────────
+  const MAIN_TABS=['analytics','messaging','results'];
+  function switchMain(name) {
+    MAIN_TABS.forEach(t=>{
+      document.getElementById('tab-'+t).classList.toggle('hidden',t!==name);
+    });
+    document.querySelectorAll('.tab-main').forEach((b,i)=>{
+      b.classList.toggle('active',MAIN_TABS[i]===name);
+      if(MAIN_TABS[i]!==name) b.classList.add('text-gray-500');
+      else b.classList.remove('text-gray-500');
+    });
+    if(name==='analytics') loadAnalytics();
+    if(name==='messaging') { loadParentCount(); loadBroadcasts(); }
+    if(name==='results')   loadResultsHistory();
+  }
+
+  // ── Stats ─────────────────────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const r=await fetch('/api/stats'); const d=await r.json();
+      if(d.success){
+        document.getElementById('s-revenue').textContent='KES '+fmt(d.totalCollected);
+        document.getElementById('s-outstanding').textContent='KES '+fmt(d.totalOutstanding);
+        document.getElementById('s-pcount').textContent=d.paymentsCount+' payment'+(d.paymentsCount!==1?'s':'');
+        document.getElementById('s-students').textContent=d.studentCount+' student'+(d.studentCount!==1?'s':'');
+        const rate=d.totalCollected+d.totalOutstanding>0?Math.round((d.totalCollected/(d.totalCollected+d.totalOutstanding))*100):0;
+        document.getElementById('s-rate').textContent=rate+'%';
+      }
+      const br=await fetch('/api/admin/broadcasts'); const bd=await br.json();
+      if(bd.success) document.getElementById('s-broadcasts').textContent=bd.broadcasts.length;
+    } catch {}
+  }
+
+  // ── Analytics ─────────────────────────────────────────────────────────────
+  let collectionsChart=null, sourceChart=null;
+  async function loadAnalytics() {
+    document.getElementById('chart-refresh').classList.add('spin');
+    try {
+      const r=await fetch('/api/admin/analytics'); const d=await r.json();
+      if(!d.success) return;
+
+      // Bar chart
+      const hasDailyData = d.daily.length>0;
+      document.getElementById('chart-empty').style.display=hasDailyData?'none':'flex';
+      if(hasDailyData) {
+        const labels=d.daily.map(x=>x.label);
+        const values=d.daily.map(x=>x.total);
+        if(collectionsChart) collectionsChart.destroy();
+        collectionsChart = new Chart(document.getElementById('collections-chart').getContext('2d'),{
+          type:'bar',
+          data:{ labels, datasets:[{ label:'KES Collected', data:values, backgroundColor:'rgba(234,88,12,.85)', borderRadius:8, borderSkipped:false }] },
+          options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>'KES '+Number(ctx.raw).toLocaleString()}} }, scales:{ y:{ beginAtZero:true, ticks:{callback:v=>'KES '+(v/1000).toFixed(0)+'K'}, grid:{color:'rgba(0,0,0,.04)'} }, x:{ grid:{display:false} } } }
+        });
+      }
+
+      // Doughnut chart
+      const hasSources = d.sources.length>0;
+      document.getElementById('source-empty').style.display=hasSources?'none':'flex';
+      if(hasSources) {
+        if(sourceChart) sourceChart.destroy();
+        const labels=d.sources.map(s=>s.source==='bursar'?'Manual (Bursar)':'Bank Terminal');
+        const values=d.sources.map(s=>s.total);
+        const colors=['#ea580c','#fed7aa'];
+        sourceChart = new Chart(document.getElementById('source-chart').getContext('2d'),{
+          type:'doughnut',
+          data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderWidth:0, hoverOffset:6 }] },
+          options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${ctx.label}: KES ${Number(ctx.raw).toLocaleString()}`}} } }
+        });
+        document.getElementById('source-legend').innerHTML=d.sources.map((s,i)=>`
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:${colors[i]}"></span><span class="text-gray-700">${labels[i]}</span></div>
+            <span class="font-semibold text-gray-900 mono">KES ${fmt(s.total)}</span>
+          </div>`).join('');
+      }
+
+      // Student progress
+      const sp = document.getElementById('student-progress');
+      if(!d.students.length) { sp.innerHTML='<p class="text-sm text-gray-400 text-center py-4">No student data yet</p>'; return; }
+      sp.innerHTML=d.students.map(s=>`
+        <div class="flex items-center gap-3">
+          <div class="w-28 flex-shrink-0"><p class="text-xs font-semibold text-gray-800 truncate">${esc(s.student_name)}</p><p class="text-xs text-gray-400 mono">${esc(s.admission_no)}</p></div>
+          <div class="flex-1"><div class="w-full bg-gray-200 rounded-full h-2"><div class="h-2 rounded-full transition-all ${s.percentage>=100?'bg-green-500':'bg-orange-500'}" style="width:${s.percentage}%"></div></div></div>
+          <div class="text-right w-28 flex-shrink-0"><p class="text-xs font-bold mono ${s.percentage>=100?'text-green-600':'text-orange-600'}">KES ${fmt(s.total_paid)}</p><p class="text-xs text-gray-400">${s.percentage}% paid</p></div>
+        </div>`).join('');
+    } catch {}
+    document.getElementById('chart-refresh').classList.remove('spin');
+  }
+
+  // ── Messaging ─────────────────────────────────────────────────────────────
+  let bcTarget='all';
+  async function loadParentCount() {
+    try {
+      const r=await fetch('/api/admin/parents'); const d=await r.json();
+      if(d.success){
+        document.getElementById('parents-count-text').textContent=`Will send to ${d.count} parent${d.count!==1?'s':''} in the system`;
+        if(bcTarget==='all') document.getElementById('parents-count').classList.remove('hidden');
+      }
+    } catch {}
+  }
+
+  function setTarget(t) {
+    bcTarget=t;
+    document.getElementById('btn-all').className='flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 transition '+(t==='all'?'border-orange-500 bg-orange-500 text-white':'border-gray-200 text-gray-600 hover:border-orange-400');
+    document.getElementById('btn-single').className='flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 transition '+(t==='single'?'border-orange-500 bg-orange-500 text-white':'border-gray-200 text-gray-600 hover:border-orange-400');
+    document.getElementById('single-phone-wrap').classList.toggle('hidden',t==='all');
+    document.getElementById('parents-count').classList.toggle('hidden',t!=='all');
+  }
+
+  async function sendBroadcast() {
+    const msg=document.getElementById('bc-msg').value.trim();
+    const phone=document.getElementById('bc-phone').value.trim();
+    if(!msg){toast('Enter a message.','error');return;}
+    if(bcTarget==='single'&&!phone){toast('Enter a phone number.','error');return;}
+    const btn=document.getElementById('bc-btn'); btn.disabled=true; btn.textContent='Sending…';
+    try {
+      const r=await fetch('/api/admin/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,target:bcTarget,phone:bcTarget==='single'?phone:undefined})});
+      const d=await r.json();
+      if(d.success){
+        toast(`Sent to ${d.successCount}/${d.total} parent${d.total!==1?'s':''}. Failed: ${d.failCount}`,'success');
+        document.getElementById('bc-msg').value=''; document.getElementById('bc-chars').textContent='0 chars';
+        loadBroadcasts(); loadStats();
+      } else toast(d.error||'Failed.','error');
+    } catch { toast('Cannot reach server.','error'); }
+    btn.disabled=false;
+    btn.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg> Send Broadcast';
+  }
+
+  async function loadBroadcasts() {
+    try {
+      const r=await fetch('/api/admin/broadcasts'); const d=await r.json();
+      const box=document.getElementById('bc-history');
+      if(!d.broadcasts?.length){box.innerHTML='<div class="px-5 py-10 text-center text-sm text-gray-400">No broadcasts sent yet</div>';return;}
+      box.innerHTML='<div class="divide-y divide-gray-50">'+d.broadcasts.map(b=>{
+        const t=new Date(b.created_at).toLocaleString('en-KE',{dateStyle:'short',timeStyle:'short'});
+        return `<div class="px-5 py-3 hover:bg-orange-50 transition fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0"><p class="text-xs text-gray-700 leading-relaxed truncate">${esc(b.message)}</p><p class="text-xs text-gray-400 mt-0.5">${esc(t)} · Target: ${esc(b.target)}</p></div>
+            <div class="text-right flex-shrink-0"><p class="text-xs font-semibold text-green-700">✓ ${b.success_count}</p>${b.fail_count>0?`<p class="text-xs text-red-500">✗ ${b.fail_count}</p>`:''}</div>
+          </div>
+        </div>`;
+      }).join('')+'</div>';
+    } catch {}
+  }
+
+  // ── Results ───────────────────────────────────────────────────────────────
+  let subjectCount=0;
+  function addSubject(name='',score='',maxScore='100') {
+    subjectCount++;
+    const div=document.createElement('div');
+    div.className='subj-row flex items-center gap-2 fade-in';
+    div.innerHTML=`
+      <input type="text" placeholder="Subject (e.g. Math)" value="${esc(name)}"
+        class="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white subj-name"/>
+      <input type="number" placeholder="Score" min="0" value="${esc(score)}"
+        class="w-20 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white mono subj-score"/>
+      <span class="text-gray-400 text-xs">/</span>
+      <input type="number" placeholder="Max" min="1" value="${esc(maxScore)}"
+        class="w-20 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white mono subj-max"/>
+      <button type="button" onclick="this.parentElement.remove()" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center text-sm transition flex-shrink-0">✕</button>
+    `;
+    document.getElementById('subjects-container').appendChild(div);
+  }
+
+  function getSubjects() {
+    return [...document.querySelectorAll('.subj-row')].map(row=>({
+      name:     row.querySelector('.subj-name').value.trim(),
+      score:    parseFloat(row.querySelector('.subj-score').value)||0,
+      maxScore: parseFloat(row.querySelector('.subj-max').value)||100,
+    })).filter(s=>s.name);
+  }
+
+  function previewResults() {
+    const adm    = document.getElementById('r-adm').value.trim().toUpperCase();
+    const student= document.getElementById('r-student').value.trim();
+    const parent = document.getElementById('r-parent').value.trim();
+    const phone  = document.getElementById('r-phone').value.trim();
+    const term   = document.getElementById('r-term').value;
+    const year   = document.getElementById('r-year').value;
+    const subjs  = getSubjects();
+
+    if(!adm||!student||!phone||!subjs.length){toast('Fill in all required fields and at least one subject.','error');return;}
+
+    const totalScore = subjs.reduce((s,x)=>s+x.score,0);
+    const maxScore   = subjs.reduce((s,x)=>s+x.maxScore,0);
+    const pct        = maxScore>0?(totalScore/maxScore)*100:0;
+    const grade      = calcGrade(pct);
+    const greeting   = parent?`Dear ${parent}`:'Dear Parent';
+    const subjLine   = subjs.map(s=>`${s.name}:${s.score}/${s.maxScore}`).join(', ');
+    const msg        = `${greeting}, ${student} (Adm:${adm}) ${term} ${year} Results - ${subjLine}. Total:${totalScore}/${maxScore} (${pct.toFixed(0)}%) Grade:${grade}. — School`;
+
+    document.getElementById('sms-preview-text').textContent=msg;
+    document.getElementById('sms-preview-chars').textContent=msg.length+' chars ('+Math.ceil(msg.length/160)+' SMS segment'+( msg.length>160?'s':'')+')';
+    document.getElementById('sms-preview-box').classList.remove('hidden');
+  }
+
+  function calcGrade(pct) {
+    if(pct>=75)return'A'; if(pct>=60)return'B+'; if(pct>=50)return'B'; if(pct>=40)return'C'; if(pct>=30)return'D'; return'E';
+  }
+
+  async function sendResults() {
+    const adm    = document.getElementById('r-adm').value.trim().toUpperCase();
+    const student= document.getElementById('r-student').value.trim();
+    const parent = document.getElementById('r-parent').value.trim();
+    const phone  = document.getElementById('r-phone').value.trim();
+    const term   = document.getElementById('r-term').value;
+    const year   = document.getElementById('r-year').value;
+    const subjs  = getSubjects();
+    if(!adm||!student||!phone||!subjs.length){toast('Fill in all required fields and at least one subject.','error');return;}
+
+    const btn=document.getElementById('r-btn'); btn.disabled=true; btn.textContent='Sending…';
+    try {
+      const r=await fetch('/api/admin/results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admissionNo:adm,studentName:student,parentName:parent,parentPhone:phone,term,year,subjects:subjs})});
+      const d=await r.json();
+      if(d.success){
+        const rs=d.result;
+        toast(`Results sent! ${rs.studentName} — Grade ${rs.grade} (${rs.percentage}%). SMS ${rs.smsStatus==='Success'||rs.smsStatus==='Sent'?'delivered ✓':'failed ✗'}`,'success');
+        document.getElementById('r-adm').value=''; document.getElementById('r-student').value=''; document.getElementById('r-parent').value='';
+        document.getElementById('subjects-container').innerHTML=''; subjectCount=0;
+        document.getElementById('sms-preview-box').classList.add('hidden');
+        addSubject(); addSubject(); addSubject();
+        loadResultsHistory();
+      } else toast(d.error||'Failed.','error');
+    } catch { toast('Cannot reach server.','error'); }
+    btn.disabled=false; btn.textContent='Send to Parent';
+  }
+
+  async function loadResultsHistory() {
+    try {
+      const r=await fetch('/api/admin/results-history'); const d=await r.json();
+      const box=document.getElementById('results-history');
+      if(!d.results?.length){box.innerHTML='<div class="px-5 py-10 text-center text-sm text-gray-400">No results sent yet</div>';return;}
+      box.innerHTML='<div class="divide-y divide-gray-50">'+d.results.map(rs=>{
+        const ok=rs.sms_status==='Success'||rs.sms_status==='Sent';
+        const t=new Date(rs.created_at).toLocaleString('en-KE',{dateStyle:'short',timeStyle:'short'});
+        const gradeColor=rs.grade==='A'?'text-green-700':rs.grade.startsWith('B')?'text-blue-700':rs.grade.startsWith('C')?'text-amber-700':'text-red-700';
+        return `<div class="px-5 py-3 hover:bg-orange-50 transition fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-gray-900">${esc(rs.student_name)}</p>
+              <p class="text-xs text-gray-400 mono">${esc(rs.admission_no)} · ${esc(rs.term)} ${esc(rs.year)}</p>
+              <p class="text-xs text-gray-500 mt-0.5">${esc(rs.parent_phone)} · ${esc(t)}</p>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <p class="text-lg font-black ${gradeColor}">${esc(rs.grade)}</p>
+              <p class="text-xs text-gray-500">${rs.percentage.toFixed(0)}%</p>
+              <p class="text-xs ${ok?'text-green-600':'text-red-500'}">${ok?'✓ SMS':'✗ SMS'}</p>
+            </div>
+          </div>
+        </div>`;
+      }).join('')+'</div>';
+    } catch {}
+  }
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  function toast(msg,type='success') {
+    const c={success:'bg-green-50 border-green-400 text-green-800',error:'bg-red-50 border-red-400 text-red-700',info:'bg-orange-50 border-orange-400 text-orange-800'};
+    const t=document.createElement('div'); t.className=`fade-in px-4 py-3 rounded-xl border shadow-sm text-xs font-medium ${c[type]||c.info}`; t.textContent=msg;
+    document.getElementById('toast-area').prepend(t);
+    setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400);},6000);
+  }
+
+  const fmt=n=>Number(n).toLocaleString();
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  loadStats();
+  loadAnalytics();
+  addSubject('Mathematics','','100');
+  addSubject('English','','100');
+  addSubject('Science','','100');
+</script>
+</body>
+</html>

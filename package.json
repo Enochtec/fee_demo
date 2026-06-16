@@ -1,0 +1,18 @@
+{
+  "name": "school-fee-sms",
+  "version": "1.0.0",
+  "description": "School Fee Notification System — Africa's Talking SMS",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "africastalking": "^0.5.0",
+    "dotenv": "^16.4.5",
+    "esm": "^3.2.25",
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Fee Notification System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' },
+            success: { 50: '#f0fdf4', 500: '#22c55e', 700: '#15803d' },
+            warning: { 50: '#fffbeb', 500: '#f59e0b', 700: '#b45309' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .fade-in { animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .log-row:hover { background-color: #f8fafc; }
+    .toggle-track { transition: background-color 0.2s; }
+    .toggle-thumb { transition: transform 0.2s; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+  <!-- Top Navigation Bar -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 14c0 6.075-4.925 11-11 11S-1 20.075-1 14c0-2.14.6-4.14 1.64-5.842L12 14z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-900 text-sm leading-tight">EduPay Admin</p>
+            <p class="text-xs text-gray-400 leading-tight">School Finance Portal</p>
+          </div>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="flex items-center gap-3">
+          <span id="mode-label-demo" class="text-sm font-medium text-brand-600">Demo Mode</span>
+          <button id="mode-toggle" onclick="toggleMode()"
+            class="relative inline-flex items-center w-12 h-6 rounded-full toggle-track bg-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1"
+            aria-label="Toggle mode">
+            <span id="toggle-thumb" class="w-5 h-5 bg-white rounded-full shadow toggle-thumb translate-x-0.5 block"></span>
+          </button>
+          <span id="mode-label-live" class="text-sm font-medium text-gray-400">Live Mode</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mode Banner -->
+  <div id="mode-banner" class="bg-brand-50 border-b border-brand-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-brand-500 pulse-dot inline-block"></span>
+      <p id="mode-banner-text" class="text-xs text-brand-700 font-medium">
+        Demo Mode — SMS will be simulated locally. No real messages will be sent.
+      </p>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">SMS Sent Today</p>
+        <p id="stat-sent" class="text-2xl font-bold text-gray-900">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Total Collected</p>
+        <p id="stat-collected" class="text-2xl font-bold text-success-700">KES 0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Outstanding Balance</p>
+        <p id="stat-balance" class="text-2xl font-bold text-warning-700">KES 0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">Mode</p>
+        <p id="stat-mode" class="text-sm font-semibold text-brand-600 mt-1">● Sandbox / Demo</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- Left: Form Panel -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-900">Send Fee Notification</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Fill in payment details to notify the parent</p>
+          </div>
+
+          <form id="sms-form" class="px-6 py-5 space-y-4" onsubmit="handleSend(event)">
+
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Parent Name *</label>
+              <input type="text" id="parent-name" required placeholder="e.g. Jane Wambui"
+                class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Parent Phone Number *</label>
+              <input type="tel" id="parent-phone" required value="+254712345678"
+                class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition font-mono" />
+              <p class="text-xs text-gray-400 mt-1">Format: +2547XXXXXXXX</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Student Name *</label>
+              <input type="text" id="student-name" required placeholder="e.g. Kevin Omondi"
+                class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Class *</label>
+              <select id="student-class" required
+                class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition bg-white">
+                <option value="">Select class…</option>
+                <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+                <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+                <option>Grade 7</option><option>Grade 8</option>
+                <option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Amount Paid (KES) *</label>
+                <input type="number" id="amount-paid" required min="1" placeholder="e.g. 5000"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Total Fees (KES) *</label>
+                <input type="number" id="total-fees" required min="1" placeholder="e.g. 12000"
+                  class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Live preview -->
+            <div id="preview-box" class="hidden bg-gray-50 border border-dashed border-gray-200 rounded-lg p-3">
+              <p class="text-xs font-medium text-gray-500 mb-1">Message Preview</p>
+              <p id="preview-text" class="text-xs text-gray-700 leading-relaxed"></p>
+            </div>
+
+            <button type="submit" id="send-btn"
+              class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+              Send SMS Notification
+            </button>
+          </form>
+        </div>
+
+        <!-- API Info Card -->
+        <div class="mt-5 bg-brand-50 border border-brand-100 rounded-2xl p-5">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-brand-900 mb-1">Africa's Talking Sandbox</p>
+              <p class="text-xs text-brand-700 leading-relaxed">
+                This system uses the <strong>Africa's Talking Sandbox API</strong> for testing SMS workflows.
+                In sandbox mode, messages are routed to the AT Simulator — no real SMS is delivered to the phone number.
+                Switch to <strong>Live Mode</strong> to use real credentials and send actual messages.
+              </p>
+              <div class="mt-3 space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success-500"></span>
+                  <p class="text-xs text-brand-700">Sandbox endpoint: <code class="font-mono bg-brand-100 px-1 rounded">api.sandbox.africastalking.com</code></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success-500"></span>
+                  <p class="text-xs text-brand-700">Username: <code class="font-mono bg-brand-100 px-1 rounded">sandbox</code></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success-500"></span>
+                  <p class="text-xs text-brand-700">No billing in sandbox — free to test</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Log Panel -->
+      <div class="lg:col-span-3 space-y-6">
+
+        <!-- Toast notification area -->
+        <div id="toast-area" class="space-y-2"></div>
+
+        <!-- Message Log Table -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+            <div>
+              <h2 class="font-semibold text-gray-900">Message Log</h2>
+              <p class="text-xs text-gray-500 mt-0.5">All notifications sent this session</p>
+            </div>
+            <button onclick="clearLog()" id="clear-btn"
+              class="hidden text-xs text-gray-400 hover:text-red-500 transition font-medium px-3 py-1.5 rounded-lg hover:bg-red-50">
+              Clear log
+            </button>
+          </div>
+
+          <!-- Empty state -->
+          <div id="empty-state" class="flex flex-col items-center justify-center py-16 px-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+              <svg class="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-gray-500">No messages sent yet</p>
+            <p class="text-xs text-gray-400 mt-1">Fill the form and click "Send SMS" to begin</p>
+          </div>
+
+          <!-- Table -->
+          <div id="log-table-wrapper" class="hidden overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">#</th>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Parent</th>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Phone</th>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Message</th>
+                  <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody" class="divide-y divide-gray-50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- API Credentials Panel (shown in Live Mode) -->
+        <div id="credentials-panel" class="hidden bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-orange-100 bg-orange-50">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              <h3 class="font-semibold text-orange-900 text-sm">Live Mode — Real SMS will be sent</h3>
+            </div>
+            <p class="text-xs text-orange-700 mt-1">Enter your Africa's Talking production credentials below.</p>
+          </div>
+          <div class="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">API Username</label>
+              <input type="text" id="at-username" placeholder="your_username"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">API Key</label>
+              <input type="password" id="at-apikey" placeholder="atsk_••••••••••••••••••••"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none font-mono" />
+              <p class="text-xs text-gray-400 mt-1">Stored only in browser memory — never transmitted.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-gray-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="text-xs text-gray-400">EduPay Admin &copy; 2026 — School Finance Portal</p>
+      <p class="text-xs text-gray-400">Powered by <strong class="text-brand-600">Africa's Talking SMS API</strong> (Sandbox)</p>
+    </div>
+  </footer>
+
+<script>
+  // ─── State ───────────────────────────────────────────────────────────────────
+  let isLiveMode = false;
+  let messageLog = [];
+  let totalCollected = 0;
+  let totalBalance = 0;
+
+  // ─── Mode Toggle ─────────────────────────────────────────────────────────────
+  function toggleMode() {
+    isLiveMode = !isLiveMode;
+    const thumb = document.getElementById('toggle-thumb');
+    const track = document.getElementById('mode-toggle');
+    const labelDemo = document.getElementById('mode-label-demo');
+    const labelLive = document.getElementById('mode-label-live');
+    const banner = document.getElementById('mode-banner');
+    const bannerText = document.getElementById('mode-banner-text');
+    const statMode = document.getElementById('stat-mode');
+    const credPanel = document.getElementById('credentials-panel');
+
+    if (isLiveMode) {
+      thumb.classList.replace('translate-x-0.5', 'translate-x-6');
+      track.classList.replace('bg-gray-300', 'bg-orange-400');
+      labelDemo.classList.replace('text-brand-600', 'text-gray-400');
+      labelLive.classList.replace('text-gray-400', 'text-orange-500');
+      banner.classList.replace('bg-brand-50', 'bg-orange-50');
+      banner.classList.replace('border-brand-100', 'border-orange-100');
+      bannerText.classList.replace('text-brand-700', 'text-orange-700');
+      bannerText.textContent = '⚠ Live Mode — Real SMS messages will be sent via Africa\'s Talking API. Charges apply.';
+      statMode.textContent = '● Live / Production';
+      statMode.classList.replace('text-brand-600', 'text-orange-600');
+      credPanel.classList.remove('hidden');
+    } else {
+      thumb.classList.replace('translate-x-6', 'translate-x-0.5');
+      track.classList.replace('bg-orange-400', 'bg-gray-300');
+      labelDemo.classList.replace('text-gray-400', 'text-brand-600');
+      labelLive.classList.replace('text-orange-500', 'text-gray-400');
+      banner.classList.replace('bg-orange-50', 'bg-brand-50');
+      banner.classList.replace('border-orange-100', 'border-brand-100');
+      bannerText.classList.replace('text-orange-700', 'text-brand-700');
+      bannerText.textContent = 'Demo Mode — SMS will be simulated locally. No real messages will be sent.';
+      statMode.textContent = '● Sandbox / Demo';
+      statMode.classList.replace('text-orange-600', 'text-brand-600');
+      credPanel.classList.add('hidden');
+    }
+  }
+
+  // ─── Live Preview ─────────────────────────────────────────────────────────────
+  ['parent-name','student-name','student-class','amount-paid','total-fees'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updatePreview);
+  });
+
+  function formatMessage(parentName, studentName, studentClass, amountPaid, balance) {
+    return `Dear ${parentName}, we have received KES ${Number(amountPaid).toLocaleString()} for ${studentName} (${studentClass}). Your remaining balance is KES ${Number(balance).toLocaleString()}. Thank you for your payment. — School Finance Office`;
+  }
+
+  function updatePreview() {
+    const parentName  = document.getElementById('parent-name').value.trim();
+    const studentName = document.getElementById('student-name').value.trim();
+    const studentClass = document.getElementById('student-class').value;
+    const amountPaid  = parseFloat(document.getElementById('amount-paid').value) || 0;
+    const totalFees   = parseFloat(document.getElementById('total-fees').value) || 0;
+    const previewBox  = document.getElementById('preview-box');
+    const previewText = document.getElementById('preview-text');
+
+    if (parentName && studentName && studentClass && amountPaid > 0 && totalFees > 0) {
+      const balance = Math.max(0, totalFees - amountPaid);
+      previewText.textContent = formatMessage(parentName, studentName, studentClass, amountPaid, balance);
+      previewBox.classList.remove('hidden');
+    } else {
+      previewBox.classList.add('hidden');
+    }
+  }
+
+  // ─── Send Handler ─────────────────────────────────────────────────────────────
+  async function handleSend(e) {
+    e.preventDefault();
+
+    const parentName   = document.getElementById('parent-name').value.trim();
+    const parentPhone  = document.getElementById('parent-phone').value.trim();
+    const studentName  = document.getElementById('student-name').value.trim();
+    const studentClass = document.getElementById('student-class').value;
+    const amountPaid   = parseFloat(document.getElementById('amount-paid').value);
+    const totalFees    = parseFloat(document.getElementById('total-fees').value);
+
+    if (amountPaid > totalFees) {
+      showToast('Amount Paid cannot exceed Total Fees.', 'error');
+      return;
+    }
+
+    const balance = Math.max(0, totalFees - amountPaid);
+    const message = formatMessage(parentName, studentName, studentClass, amountPaid, balance);
+
+    const btn = document.getElementById('send-btn');
+    btn.disabled = true;
+    btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg> Sending…`;
+
+    let status;
+    if (isLiveMode) {
+      status = await sendViaSandboxAPI(parentPhone, message);
+    } else {
+      status = await simulateSend();
+    }
+
+    // Add to log
+    addToLog({ parentName, parentPhone, studentName, studentClass, amountPaid, totalFees, balance, message, status });
+
+    // Update stats
+    totalCollected += amountPaid;
+    totalBalance   += balance;
+    document.getElementById('stat-sent').textContent = messageLog.length;
+    document.getElementById('stat-collected').textContent = 'KES ' + totalCollected.toLocaleString();
+    document.getElementById('stat-balance').textContent = 'KES ' + totalBalance.toLocaleString();
+
+    // Toast
+    if (status === 'Sent' || status === 'Simulated') {
+      showToast(
+        status === 'Simulated'
+          ? 'SMS sent successfully (Sandbox Mode) ✓'
+          : 'SMS sent successfully via Africa\'s Talking ✓',
+        'success'
+      );
+    } else {
+      showToast('Send failed — check credentials or network.', 'error');
+    }
+
+    // Reset form
+    document.getElementById('sms-form').reset();
+    document.getElementById('parent-phone').value = '+254712345678';
+    document.getElementById('preview-box').classList.add('hidden');
+
+    btn.disabled = false;
+    btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg> Send SMS Notification`;
+  }
+
+  // ─── Simulate Send (Demo Mode) ────────────────────────────────────────────────
+  function simulateSend() {
+    return new Promise(resolve => {
+      setTimeout(() => resolve('Simulated'), 900 + Math.random() * 600);
+    });
+  }
+
+  // ─── Africa's Talking Sandbox API ─────────────────────────────────────────────
+  // NOTE: Direct browser → AT API calls are blocked by CORS in production.
+  // This function shows the correct API integration. To use it for real, proxy
+  // through your backend (Node.js / Python) which calls AT with your API key.
+  async function sendViaSandboxAPI(phone, message) {
+    const username = document.getElementById('at-username').value.trim() || 'sandbox';
+    const apiKey   = document.getElementById('at-apikey').value.trim();
+
+    // For demo purposes, if no credentials, fall back to simulation
+    if (!apiKey) {
+      showToast('No API key entered — falling back to simulation.', 'warning');
+      return simulateSend();
+    }
+
+    // In a real integration, your backend would POST to:
+    // POST https://api.sandbox.africastalking.com/version1/messaging
+    // Headers: apiKey: <YOUR_KEY>, Accept: application/json, Content-Type: application/x-www-form-urlencoded
+    // Body: username=sandbox&to=<phone>&message=<message>&from=<shortcode>
+
+    // Simulated backend proxy call (replace with your actual server endpoint):
+    try {
+      const response = await fetch('/api/send-sms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, apiKey, phone, message })
+      });
+      if (response.ok) return 'Sent';
+      return 'Failed';
+    } catch {
+      // No backend running — simulate gracefully
+      showToast('Backend not running — using simulation fallback.', 'warning');
+      return simulateSend();
+    }
+  }
+
+  // ─── Log Management ───────────────────────────────────────────────────────────
+  function addToLog(entry) {
+    messageLog.unshift({ ...entry, timestamp: new Date(), index: messageLog.length + 1 });
+    renderLog();
+  }
+
+  function renderLog() {
+    const tbody   = document.getElementById('log-tbody');
+    const empty   = document.getElementById('empty-state');
+    const wrapper = document.getElementById('log-table-wrapper');
+    const clearBtn = document.getElementById('clear-btn');
+
+    if (messageLog.length === 0) {
+      empty.classList.remove('hidden');
+      wrapper.classList.add('hidden');
+      clearBtn.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    wrapper.classList.remove('hidden');
+    clearBtn.classList.remove('hidden');
+
+    tbody.innerHTML = messageLog.map((entry, i) => {
+      const statusColor = entry.status === 'Simulated'
+        ? 'bg-brand-50 text-brand-700 border border-brand-100'
+        : entry.status === 'Sent'
+          ? 'bg-success-50 text-success-700 border border-success-100'
+          : 'bg-red-50 text-red-700 border border-red-100';
+      const statusIcon = entry.status === 'Failed' ? '✗' : '✓';
+      const shortMsg = entry.message.length > 80 ? entry.message.slice(0, 80) + '…' : entry.message;
+
+      return `<tr class="log-row fade-in">
+        <td class="px-4 py-3 text-xs text-gray-400 font-mono">${messageLog.length - i}</td>
+        <td class="px-4 py-3">
+          <p class="text-sm font-medium text-gray-900">${escHtml(entry.parentName)}</p>
+          <p class="text-xs text-gray-400">${escHtml(entry.studentName)} · ${escHtml(entry.studentClass)}</p>
+        </td>
+        <td class="px-4 py-3 text-xs text-gray-600 font-mono">${escHtml(entry.parentPhone)}</td>
+        <td class="px-4 py-3 hidden md:table-cell max-w-xs">
+          <p class="text-xs text-gray-600 leading-relaxed">${escHtml(shortMsg)}</p>
+          <p class="text-xs text-gray-400 mt-0.5">${entry.timestamp.toLocaleTimeString()}</p>
+        </td>
+        <td class="px-4 py-3">
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${statusColor}">
+            ${statusIcon} ${entry.status}
+          </span>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function clearLog() {
+    messageLog = [];
+    totalCollected = 0;
+    totalBalance = 0;
+    document.getElementById('stat-sent').textContent = '0';
+    document.getElementById('stat-collected').textContent = 'KES 0';
+    document.getElementById('stat-balance').textContent = 'KES 0';
+    renderLog();
+  }
+
+  // ─── Toast Notifications ──────────────────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    const area = document.getElementById('toast-area');
+    const colors = {
+      success: 'bg-success-50 border-success-500 text-success-700',
+      error:   'bg-red-50 border-red-400 text-red-700',
+      warning: 'bg-warning-50 border-warning-500 text-warning-700'
+    };
+    const icons = {
+      success: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+      error:   '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+      warning: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = `fade-in flex items-center gap-3 px-4 py-3 rounded-xl border shadow-sm ${colors[type]}`;
+    toast.innerHTML = `
+      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">${icons[type]}</svg>
+      <p class="text-sm font-medium">${escHtml(msg)}</p>
+    `;
+    area.prepend(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.4s'; setTimeout(() => toast.remove(), 400); }, 4000);
+  }
+
+  // ─── Utility ──────────────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>

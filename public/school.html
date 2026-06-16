@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bursar — Demo Secondary School</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    * { font-family:'Inter',sans-serif; }
+    .mono { font-family:'JetBrains Mono',monospace; }
+    .fade-in { animation:fadeIn .35s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .spin { animation:spin .8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .pulse { animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.35} }
+    .live { animation:live 1.5s ease-in-out infinite; }
+    @keyframes live { 0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5} }
+    .tab-btn { transition:all .15s; border-bottom:2px solid transparent; }
+    .tab-btn.active { color:#ea580c; border-bottom-color:#ea580c; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+  <!-- ── Professional Header ── -->
+  <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-14 border-b border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-sm shadow-orange-200">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 14c0 6.075-4.925 11-11 11S-1 20.075-1 14c0-2.14.6-4.14 1.64-5.842L12 14z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="font-bold text-gray-900 text-sm">Demo Secondary School</p>
+            <p class="text-xs text-orange-500 font-medium">Finance &amp; Administration System</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-4">
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span id="last-refresh" class="text-xs text-gray-400">Loading…</span>
+            <span class="w-2 h-2 rounded-full bg-orange-500 live"></span>
+          </div>
+          <a href="/" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100">Home</a>
+          <a href="/bank.html" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100 hidden sm:inline">Bank</a>
+          <a href="/admin.html" class="text-xs text-gray-400 hover:text-gray-700 transition px-2 py-1 rounded-lg hover:bg-gray-100 hidden sm:inline">Admin</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 h-10">
+        <div class="w-1 h-5 rounded-full bg-orange-500"></div>
+        <nav class="flex items-center gap-1.5 text-xs text-gray-400">
+          <a href="/" class="hover:text-orange-600 transition">Home</a><span>/</span>
+          <span class="text-gray-700 font-semibold">Accounts / Bursar</span>
+        </nav>
+        <span class="ml-auto text-xs px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 font-semibold border border-orange-200">Bursar</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-7">
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs font-medium text-gray-500 mb-1">Term Fee / Student</p>
+        <p id="stat-fees" class="text-2xl font-bold text-orange-600 mono">KES —</p>
+        <p class="text-xs text-orange-400 mt-0.5">Set by bursar</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs font-medium text-gray-500 mb-1">Total Collected</p>
+        <p id="stat-collected" class="text-2xl font-bold text-green-700 mono">KES 0</p>
+        <p id="stat-pcount" class="text-xs text-gray-400 mt-0.5">0 payments</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs font-medium text-gray-500 mb-1">Outstanding</p>
+        <p id="stat-outstanding" class="text-2xl font-bold text-amber-600 mono">KES 0</p>
+        <p id="stat-students" class="text-xs text-gray-400 mt-0.5">0 students</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-orange-100 shadow-sm">
+        <p class="text-xs font-medium text-gray-500 mb-1">SMS Sent</p>
+        <p id="stat-sms" class="text-2xl font-bold text-orange-600 mono">0</p>
+        <p class="text-xs text-gray-400 mt-0.5">This session</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-7">
+
+      <!-- Payment Register -->
+      <div class="xl:col-span-2 bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-orange-50 flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-gray-900">Payment Register</h2>
+            <p class="text-xs text-gray-400 mt-0.5">All payments — bank &amp; manual entries — live from NeonDB</p>
+          </div>
+          <button onclick="refreshAll()" class="flex items-center gap-1.5 text-xs text-orange-600 hover:text-orange-800 font-medium px-3 py-1.5 rounded-lg hover:bg-orange-50 transition">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="table-empty" class="flex flex-col items-center justify-center py-16 px-6 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-orange-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </div>
+          <p class="text-sm font-medium text-gray-500">No payments recorded yet</p>
+          <p class="text-xs text-gray-400 mt-1"><a href="/bank.html" class="text-orange-500 underline">Bank Terminal</a> or use manual entry</p>
+        </div>
+        <div id="table-wrapper" class="hidden overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-orange-50 border-b border-orange-100">
+              <tr>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-orange-400 uppercase tracking-wider">Ref / Time</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-orange-400 uppercase tracking-wider">Student</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-orange-400 uppercase tracking-wider hidden md:table-cell">Phone</th>
+                <th class="text-right px-4 py-3 text-xs font-semibold text-orange-400 uppercase tracking-wider">Paid</th>
+                <th class="text-right px-4 py-3 text-xs font-semibold text-orange-400 uppercase tracking-wider">Balance</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-orange-400 uppercase tracking-wider">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pay-tbody" class="divide-y divide-orange-50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right panel with tabs -->
+      <div class="space-y-5">
+
+        <!-- Fee Settings -->
+        <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-orange-600 flex items-center gap-2">
+            <svg class="w-4 h-4 text-orange-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <h3 class="font-bold text-white text-sm">Fee Settings (Bursar Only)</h3>
+          </div>
+          <div class="px-5 py-4">
+            <p class="text-xs text-gray-500 mb-3">Current term fee per student. Only visible on this dashboard.</p>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xs text-gray-500 font-medium">Current Fee:</span>
+              <span id="current-fee-display" class="text-sm font-bold text-orange-600 mono">Loading…</span>
+            </div>
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">KES</span>
+                <input type="number" id="fee-input" min="1" placeholder="e.g. 20000"
+                  class="w-full pl-10 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono"/>
+              </div>
+              <button onclick="updateFees()" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl transition shadow-sm">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabbed tools -->
+        <div class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+          <div class="flex border-b border-orange-100">
+            <button class="tab-btn active flex-1 py-3 text-xs font-semibold" onclick="switchTab('manual')">Manual Entry</button>
+            <button class="tab-btn flex-1 py-3 text-xs font-semibold" onclick="switchTab('sms')">Send SMS</button>
+            <button class="tab-btn flex-1 py-3 text-xs font-semibold" onclick="switchTab('lookup')">Balance</button>
+          </div>
+
+          <!-- Manual Entry -->
+          <div id="tab-manual" class="px-5 py-4">
+            <p class="text-xs text-orange-700 font-medium mb-3 bg-orange-50 border border-orange-100 rounded-xl px-3 py-2">📄 Use when a student has a bank slip but bank failed to update the system.</p>
+            <form id="manual-form" class="space-y-3" onsubmit="submitManual(event)">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Adm. No. *</label>
+                  <input type="text" id="m-adm" required placeholder="ADM-001" style="text-transform:uppercase"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono uppercase"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Amount *</label>
+                  <input type="number" id="m-amount" required min="1" placeholder="5000"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono"/>
+                </div>
+              </div>
+              <div><label class="block text-xs font-medium text-gray-600 mb-1">Student Name *</label><input type="text" id="m-student" required placeholder="Full name" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"/></div>
+              <div><label class="block text-xs font-medium text-gray-600 mb-1">Parent Name</label><input type="text" id="m-parent" placeholder="e.g. Jane Wambui" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"/></div>
+              <div><label class="block text-xs font-medium text-gray-600 mb-1">Parent Phone *</label><input type="tel" id="m-phone" required value="+254792397476" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono"/></div>
+              <div><label class="block text-xs font-medium text-gray-600 mb-1">Bank Slip Ref</label><input type="text" id="m-slip" placeholder="e.g. BNK-20260616-001" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono"/></div>
+              <div><label class="block text-xs font-medium text-gray-600 mb-1">Notes</label><input type="text" id="m-notes" placeholder="Bank slip verified by bursar" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"/></div>
+              <button type="submit" id="m-btn" class="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Record &amp; Send SMS
+              </button>
+            </form>
+          </div>
+
+          <!-- Send SMS -->
+          <div id="tab-sms" class="hidden px-5 py-4">
+            <form id="sms-form" class="space-y-3" onsubmit="sendManualSMS(event)">
+              <div><label class="block text-xs font-medium text-gray-600 mb-1">Parent Phone</label><input type="tel" id="s-phone" required value="+254792397476" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono"/></div>
+              <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Message</label>
+                <textarea id="s-msg" required rows="4" placeholder="Type your message…" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none resize-none" oninput="document.getElementById('s-chars').textContent=this.value.length+' chars'"></textarea>
+                <p id="s-chars" class="text-xs text-gray-400 text-right mt-0.5">0 chars</p>
+              </div>
+              <button type="submit" id="s-btn" class="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold rounded-xl transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                Send SMS
+              </button>
+            </form>
+          </div>
+
+          <!-- Balance Lookup -->
+          <div id="tab-lookup" class="hidden px-5 py-4">
+            <p class="text-xs text-gray-500 mb-3">Check a student's paid amount and remaining balance.</p>
+            <div class="flex gap-2 mb-3">
+              <input type="text" id="l-adm" placeholder="Admission No." style="text-transform:uppercase"
+                class="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none mono uppercase"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();lookupBalance()}"/>
+              <button onclick="lookupBalance()" class="px-4 py-2 bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold rounded-xl transition">Go</button>
+            </div>
+            <div id="lookup-result" class="hidden bg-orange-50 rounded-xl p-3 border border-orange-100"></div>
+          </div>
+        </div>
+
+        <!-- Toast area -->
+        <div id="toast-area" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TABS=['manual','sms','lookup'];
+
+  function switchTab(name) {
+    TABS.forEach(t=>{ document.getElementById('tab-'+t).classList.toggle('hidden',t!==name); });
+    document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',TABS[i]===name));
+  }
+
+  async function loadFees() {
+    try {
+      const r=await fetch('/api/settings/fees'); const d=await r.json();
+      if(d.success){
+        document.getElementById('current-fee-display').textContent='KES '+fmt(d.totalFees);
+        document.getElementById('stat-fees').textContent='KES '+fmt(d.totalFees);
+        document.getElementById('fee-input').value=d.totalFees;
+      }
+    } catch {}
+  }
+
+  async function updateFees() {
+    const val=parseFloat(document.getElementById('fee-input').value);
+    if(!val||val<=0){toast('Enter a valid fee amount.','error');return;}
+    try {
+      const r=await fetch('/api/settings/fees',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({totalFees:val})});
+      const d=await r.json();
+      if(d.success){
+        document.getElementById('current-fee-display').textContent='KES '+fmt(d.totalFees);
+        document.getElementById('stat-fees').textContent='KES '+fmt(d.totalFees);
+        toast('Term fee updated to KES '+fmt(d.totalFees)+' ✓','success');
+        refreshAll();
+      } else toast(d.error||'Update failed','error');
+    } catch { toast('Cannot reach server.','error'); }
+  }
+
+  let lastCount=0;
+  async function refreshAll() {
+    document.getElementById('refresh-icon').classList.add('spin');
+    try {
+      const [pr,sr]=await Promise.all([fetch('/api/payments'),fetch('/api/stats')]);
+      const pd=await pr.json(); const sd=await sr.json();
+      renderPayments(pd.payments); renderStats(sd);
+      if(pd.payments.length>lastCount&&lastCount!==0) toast('New payment — '+pd.payments[0].student_name,'info');
+      lastCount=pd.payments.length;
+      document.getElementById('last-refresh').textContent='Updated '+new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    } catch {}
+    document.getElementById('refresh-icon').classList.remove('spin');
+  }
+
+  function renderStats(s) {
+    document.getElementById('stat-fees').textContent='KES '+fmt(s.totalFees);
+    document.getElementById('stat-collected').textContent='KES '+fmt(s.totalCollected);
+    document.getElementById('stat-outstanding').textContent='KES '+fmt(s.totalOutstanding);
+    document.getElementById('stat-pcount').textContent=s.paymentsCount+' payment'+(s.paymentsCount!==1?'s':'');
+    document.getElementById('stat-students').textContent=s.studentCount+' student'+(s.studentCount!==1?'s':'');
+    document.getElementById('stat-sms').textContent=s.paymentsCount;
+  }
+
+  function renderPayments(payments) {
+    const empty=document.getElementById('table-empty'); const wrapper=document.getElementById('table-wrapper');
+    if(!payments?.length){empty.classList.remove('hidden');wrapper.classList.add('hidden');return;}
+    empty.classList.add('hidden'); wrapper.classList.remove('hidden');
+    document.getElementById('pay-tbody').innerHTML=payments.map(p=>{
+      const ok=p.sms_status==='Success'||p.sms_status==='Sent';
+      const time=new Date(p.created_at).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+      const date=new Date(p.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'short'});
+      const src=p.source==='bursar'?'<span class="text-xs px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 font-semibold">Manual</span>':'<span class="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Bank</span>';
+      const balZero=parseFloat(p.balance)===0;
+      return `<tr class="hover:bg-orange-50/50 transition fade-in">
+        <td class="px-4 py-3"><p class="text-xs mono text-gray-400">${esc(p.id)}</p><p class="text-xs text-gray-400">${date}·${time}</p></td>
+        <td class="px-4 py-3"><p class="text-sm font-semibold text-gray-900">${esc(p.student_name)}</p><p class="text-xs text-gray-400 mono">${esc(p.admission_no)}</p>${p.slip_ref?`<p class="text-xs text-orange-500">Slip:${esc(p.slip_ref)}</p>`:''}</td>
+        <td class="px-4 py-3 hidden md:table-cell text-xs text-gray-500 mono">${esc(p.parent_phone)}</td>
+        <td class="px-4 py-3 text-right"><span class="text-sm font-bold text-orange-600 mono">KES ${fmt(p.amount_paid)}</span></td>
+        <td class="px-4 py-3 text-right"><span class="text-sm font-bold mono ${balZero?'text-green-600':'text-amber-700'}">KES ${fmt(p.balance)}</span>${balZero?'<br><span class="text-xs text-green-600 font-semibold">PAID IN FULL</span>':''}</td>
+        <td class="px-4 py-3">${src}<br><span class="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full mt-1 ${ok?'bg-green-50 text-green-700 border border-green-100':'bg-red-50 text-red-700 border border-red-100'}">${ok?'✓ SMS':'✗ SMS'}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function submitManual(e) {
+    e.preventDefault();
+    const btn=document.getElementById('m-btn'); btn.disabled=true; btn.textContent='Recording…';
+    try {
+      const r=await fetch('/api/bursar/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admissionNo:document.getElementById('m-adm').value.trim().toUpperCase(),studentName:document.getElementById('m-student').value.trim(),parentName:document.getElementById('m-parent').value.trim(),parentPhone:document.getElementById('m-phone').value.trim(),amountPaid:parseFloat(document.getElementById('m-amount').value),slipRef:document.getElementById('m-slip').value.trim(),notes:document.getElementById('m-notes').value.trim()})});
+      const d=await r.json();
+      if(d.success){
+        const p=d.payment;
+        toast(`Recorded KES ${fmt(p.amountPaid)} for ${p.studentName}. Balance KES ${fmt(p.balance)}. SMS ${(p.smsStatus==='Success'||p.smsStatus==='Sent')?'sent ✓':'failed ✗'}`,'success');
+        document.getElementById('manual-form').reset(); document.getElementById('m-phone').value='+254792397476';
+        refreshAll();
+      } else toast(d.error||'Failed.','error');
+    } catch { toast('Cannot reach server.','error'); }
+    btn.disabled=false; btn.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Record & Send SMS';
+  }
+
+  async function sendManualSMS(e) {
+    e.preventDefault();
+    const btn=document.getElementById('s-btn'); btn.disabled=true; btn.textContent='Sending…';
+    try {
+      const r=await fetch('/api/send-sms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:document.getElementById('s-phone').value.trim(),message:document.getElementById('s-msg').value.trim()})});
+      const d=await r.json();
+      if(d.success){toast('SMS sent ✓','success'); document.getElementById('s-msg').value=''; document.getElementById('s-chars').textContent='0 chars';}
+      else toast('Failed: '+(d.error||'unknown'),'error');
+    } catch { toast('Cannot reach server.','error'); }
+    btn.disabled=false; btn.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg> Send SMS';
+  }
+
+  async function lookupBalance() {
+    const adm=document.getElementById('l-adm').value.trim().toUpperCase();
+    if(!adm)return;
+    const box=document.getElementById('lookup-result'); box.textContent='Looking up…'; box.classList.remove('hidden');
+    try {
+      const r=await fetch(`/api/student/${encodeURIComponent(adm)}`); const d=await r.json();
+      const pct=d.totalFees>0?Math.min(100,Math.round((d.totalPaid/d.totalFees)*100)):0;
+      box.innerHTML=`<div class="flex justify-between text-xs mb-2"><span class="font-bold mono text-orange-700">${esc(d.admissionNo)}</span><span class="text-gray-500">${d.payments.length} payment${d.payments.length!==1?'s':''}</span></div><div class="w-full bg-gray-200 rounded-full h-2 mb-2"><div class="h-2 rounded-full ${pct>=100?'bg-green-500':'bg-orange-500'}" style="width:${pct}%"></div></div><div class="flex justify-between text-xs"><span>Paid: <strong class="text-green-700">KES ${fmt(d.totalPaid)}</strong></span><span>Balance: <strong class="${d.balance===0?'text-green-600':'text-amber-700'}">KES ${fmt(d.balance)}</strong></span></div><div class="text-xs text-gray-400 mt-1">Of KES ${fmt(d.totalFees)}</div>${d.balance===0?'<p class="text-xs text-green-600 font-bold text-center mt-1">✓ FULLY PAID</p>':''}`;
+    } catch { box.textContent='Error.'; }
+  }
+
+  function toast(msg,type='success') {
+    const c={success:'bg-green-50 border-green-400 text-green-800',error:'bg-red-50 border-red-400 text-red-700',info:'bg-orange-50 border-orange-400 text-orange-800'};
+    const t=document.createElement('div'); t.className=`fade-in px-4 py-3 rounded-xl border shadow-sm text-xs font-medium ${c[type]||c.info}`; t.textContent=msg;
+    document.getElementById('toast-area').prepend(t);
+    setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400);},6000);
+  }
+
+  const fmt=n=>Number(n).toLocaleString();
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  loadFees(); refreshAll(); setInterval(refreshAll,5000);
+</script>
+</body>
+</html>
